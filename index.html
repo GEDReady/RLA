@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RLA Practice Test</title>
+<style>
+    body, html { font-family: Verdana, Geneva, sans-serif; margin: 0; padding: 0; background-color: #808080; height: 100%; overflow: hidden; }
+    #app_outer { width: 1024px; margin: 0 auto; height: 768px; background-color: #fff; position: relative; display: flex; flex-direction: column; }
+    #header { height: 35px; background-color: #006daa; color: #fff; padding: 5px 10px; display: flex; justify-content: space-between; align-items: center; }
+    #subheader { height: 30px; background-color: #80aee1; color: #fff; display: flex; align-items: center; padding-left: 10px; }
+    #title { font-weight: bold; }
+    #progress_txt { font-size: 11pt; margin-right: 15px; cursor: pointer; }
+    #page-container { display: flex; height: 655px; width: 100%; }
+    #tabs { width: 60%; background-color: #006daa; display: flex; flex-direction: column; }
+    ol#toc { list-style: none; padding: 0; margin: 10px 0 0 0; display: flex; height: 30px; }
+    ol#toc li { margin-right: 1px; }
+    ol#toc a { background: lightgray; color: #006daa; display: block; padding: 5px 15px; text-decoration: none; font-size: 10pt; height: 20px; line-height: 20px; border-top-left-radius: 4px; border-top-right-radius: 4px; }
+    ol#toc a.active { background-color: white; color: #006daa; font-weight: bold; }
+    ol#toc a:hover { background-color: #e0e0e0; }
+    .content { background-color: #fff; padding: 25px; overflow-y: auto; height: 100%; line-height: 1.6; font-size: 11pt; color: #222; }
+    .content h3 { margin-top: 0; color: #333; text-align: center; }
+    .content p { margin-bottom: 15px; }
+    .paragraph-num { font-weight: bold; font-size: 0.9em; color: #555; margin-right: 5px; }
+    #question-container { width: 40%; border-left: 12px solid #1280b6; background-color: #fff; overflow-y: auto; display: flex; flex-direction: column; }
+    .question-content { padding: 20px; }
+    #qTxt { font-size: 12pt; font-weight: bold; margin-bottom: 20px; display: block; }
+        .option-row { display: flex; margin-bottom: 15px; cursor: pointer; padding: 8px; border-radius: 4px; transition: background 0.2s; }
+    .option-row:hover { background-color: #f0f8ff; }
+    .q_left { width: 40px; font-weight: bold; flex-shrink: 0; }
+    .option-text { flex-grow: 1; font-size: 11pt; }
+    input[type="radio"] { margin-right: 5px; cursor: pointer; }
+    #feedback-area { margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px; display: none; background-color: #f9f9f9; }
+    .status-correct { color: #2e7d32; font-weight: bold; font-size: 1.1em; }
+    .status-incorrect { color: #c62828; font-weight: bold; font-size: 1.1em; }
+    .explanation { margin-top: 10px; font-size: 10pt; color: #444; }
+    #footer { height: 45px; background-color: #006daa; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; color: white; font-weight: bold; }
+    .nav-group { display: flex; }
+    .nav-btn { background-color: #fff; color: #006daa; padding: 5px 15px; margin-left: 10px; border-radius: 3px; cursor: pointer; font-weight: bold; user-select: none; }
+    .nav-btn:hover { background-color: #f0f0f0; }
+    .nav-btn.disabled { opacity: 0.5; cursor: default; }
+        #timer-display { font-family: "Courier New", Courier, monospace; font-size: 14pt; }
+    #results-page { padding: 50px; text-align: center; background: white; height: 100%; overflow-y: auto; }
+    .score-report-header { font-size: 24pt; color: #333; margin-bottom: 10px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+    .score-details-text { font-size: 18pt; color: #444; margin-bottom: 20px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div id="app_outer">
+    <div id="header">
+        <div id="title">RLA Practice Test</div>
+        <div id="progress_txt">Question <span id="q-num">1</span> of <span id="q-total">10</span></div>
+    </div>
+    <div id="subheader">
+        <span>Reasoning Through Language Arts</span>
+    </div>
+
+    <div id="page-container">
+        <div id="tabs">
+            <ol id="toc">
+                <li><a href="#" class="active" onclick="switchPage(1); return false;" id="tab-1">Page 1</a></li>
+                <li><a href="#" onclick="switchPage(2); return false;" id="tab-2">Page 2</a></li>
+            </ol>
+            <div id="passage-content" class="content"></div>
+        </div>
+
+        <div id="question-container">
+            <div class="question-content">
+                <span id="qTxt">Loading Question...</span>
+                <form id="options-form"></form>
+                <div id="feedback-area">
+                    <div id="feedback-status"></div>
+                    <div id="feedback-text" class="explanation"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="footer">
+        <div id="timer-display">Time: 00:00</div>
+        <div class="nav-group">
+            <div class="nav-btn" id="btn-prev" onclick="prevQuestion()">Previous</div>
+            <div class="nav-btn" id="btn-next" onclick="nextQuestion()">Next</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const quizData = [
+        {
+            id: 1,
+            title: "Editorial: Don't Weaken Protections on Food and Drug Safety",
+            passage: {
+                page1: `<h3>Editorial: Don't Weaken Protections on Food and Drug Safety</h3>
+                        <p><span class="paragraph-num">1</span> It is hard to understand why the U.S. Food and Drug Administration (FDA) has become a punching bag for politicians and business people who complain about federal regulations and laws. The FDA tries to make sure that food and medicines are safe, and what is wrong with that?</p>
+                        <p><span class="paragraph-num">2</span> Critics who claim we are better off without the FDA should take a good look at the poor and dangerous quality of food and drugs that once were sold to Americans. We take it for granted today that boxes of cereal and canned foods are not contaminated and are accurately labeled. We take it for granted that bottles of prescription and over-the-counter medicines show correct dosages and instructions for safe use, and that their contents have been tested by scientists before being sold. We take it for granted that cosmetics and personal hygiene products are made from ingredients that will not harm us. Yet in reality, we should never take our safe foods, drugs, or cosmetics for granted.</p>
+                        <p><span class="paragraph-num">3</span> Many household products were definitely not safe before passage of the 1906 Pure Food and Drugs Act. That law prohibited the interstate sale of tainted food and drugs that falsely advertised ingredients and remedies. Even so, drug and foodmakers still found legal ways to sell dangerous products, forcing Congress to strengthen the existing law by passing the Food, Drug and Cosmetic Act in 1938. The revision of the law in 1938 remains important to the FDA's authority to this day. Does anybody really want to go back to the days when people did not know what they were ingesting or rubbing onto their skin?</p>`,
+                page2: `<p><span class="paragraph-num">4</span> For example, Lash-Lure was a product sold in the 1930s to unknowing consumers as an eyelash dye. Unfortunately, it blinded many women. Today, women still tint their eyelashes, but thanks to the FDA they can be assured they will not be blinded. Another tragedy that can be attributed to lack of regulation was the children's medicine that killed more than 100 people in 1937. The medicine was produced using antifreeze. Under the scrutiny of the FDA, this cannot happen.</p>
+                        <p><span class="paragraph-num">5</span> Food production has its own dark history. Until the twentieth century, American meat producers sold low-grade scraps that were processed in filthy factories. Upton Sinclair's 1906 novel <em>The Jungle</em> exposed the disgusting practices of Chicago's meatpacking plants. Sinclair described the use of "old and crippled and diseased cattle to be canned" and unappetizing animal parts mixed into a product called "potted chicken." He revealed that chemicals and heavy spices were added to give flavor to very low grade beef that people otherwise probably would not have been willing to eat.</p>
+                        <p><span class="paragraph-num">6</span> Sinclair, ironically, was trying to expose the dangerous and unfair working conditions for newly arrived immigrants in the meatpacking plants. To his surprise, the scandal over the meat, and not the plight of the poorly treated workers, caught the public's attention. His book outraged Americans, including President Theodore Roosevelt.</p>
+                        <p><span class="paragraph-num">7</span> While Sinclair investigated unsafe food, Samuel Hopkins Adams investigated unsafe drugs. A reporter for Collier's National Weekly, he wrote an 11-part series in 1905 and 1906 titled "The Great American Fraud." He warned that cough medicines often contained narcotics such as cocaine and opium. A main ingredient of headache powders could cause heart attacks.</p>
+                        <p><span class="paragraph-num">8</span> That was then, but now we are faced with the enormity of a global economy where products enter the market from every corner of the world. In 2007, tainted toothpaste produced in China appeared not only on store shelves but also in hospitals and prisons. Let us not forget about dog food recalls and the FDA shutting down a peanut processing factory to stop a salmonella outbreak, events that occurred in 2012. In the last three months of 2012, the FDA recalled 15 medical devices, 10 drugs, and 72 food products. Imagine what could have happened without FDA scrutiny.</p>
+                        <p><span class="paragraph-num">9</span> The continued existence of unsafe products in our world should remind us of how lucky we are to have a federal agency that protects us from them. When critics of the FDA and governmental interference jump on a soapbox and start their foolish ranting, someone needs to remind them that the soap in that box won't burn their skin thanks to the FDA.</p>`
+            },
+            question: "What role do the details in paragraph 8 play in the editorial?",
+            options: [
+                { id: "A", text: "They show that regulation of product safety is still necessary." },
+                { id: "B", text: "They show that globalization has introduced product safety issues." },
+                { id: "C", text: "They show that product safety regulations have become too stringent." },
+                { id: "D", text: "They show that efforts to promote product safety globally are succeeding." }
+            ],
+            correct: "A",
+             explanation: "Paragraph 8 mentions that the FDA recalled various products in 2012. This illustrates that product safety is still a concern, and ongoing regulation is necessary."
+        },
+        {
+            id: 2,
+            title: "Editorial: Don't Weaken Protections on Food and Drug Safety",
+            passage: null, 
+            question: "This editorial is written from the perspective of a person who believes:",
+            options: [
+                { id: "A", text: "a new product should be reviewed by a panel of workers." },
+                { id: "B", text: "consumers have a responsibility to research product safety." },
+                { id: "C", text: "a government agency is more reliable than most businesses." },
+                { id: "D", text: "businesses need freedom in order to improve their products." }
+            ],
+            correct: "C",
+             explanation: "The editorial argues that the FDA is essential for protecting consumers, suggesting that a government agency can be more trustworthy than businesses."
+        },
+        {
+            id: 3,
+            title: "Editorial: Don't Weaken Protections on Food and Drug Safety",
+            passage: null, 
+            question: "Which conclusion is supported by the editorial?",
+            options: [
+                { id: "A", text: "President Theodore Roosevelt improved the lives of American workers." },
+                { id: "B", text: "Chicago meatpacking plants used the best ingredients available to them." },
+                { id: "C", text: "The meat Sinclair described was unpleasant but did not endanger public health." },
+                { id: "D", text: "The rights of American workers were not a priority in the early twentieth century." }
+            ],
+            correct: "D",
+             explanation: "The editorial discusses how Upton Sinclair's goal was to expose poor working conditions, but the public focused on the meat scandal instead, suggesting worker rights were overshadowed."
+        },
+        {
+            id: 4,
+            title: "Editorial: Don't Weaken Protections on Food and Drug Safety",
+            passage: null, 
+            question: "How does the problem-solution structure of the editorial emphasize the need for the FDA?",
+            options: [
+                { id: "A", text: "It shows the disadvantages of food and drug laws." },
+                { id: "B", text: "It highlights the dangers of tainted foods and drugs." },
+                { id: "C", text: "It focuses on FDA steps to prevent the sale of unhealthy products." },
+                { id: "D", text: "It clarifies how workers were mistreated before the creation of the FDA." }
+            ],
+            correct: "B",
+            explanation: "The editorial describes the dangerous conditions before the FDA and contrasts them with the safety we have now, emphasizing why the FDA is necessary."
+        },
+        {
+            id: 5,
+            title: "Editorial: Don't Weaken Protections on Food and Drug Safety",
+            passage: null, 
+            question: "Which pair of claims builds on each other using valid reasoning to arrive at the conclusion: 'FDA regulation has improved the safety of food and drugs'?",
+            options: [
+                { id: "A", text: "Claims about politicians complaining AND critics thinking consumers are better off without the FDA." },
+                { id: "B", text: "Claims about the FDA protecting consumers AND products entering from all over the world." },
+                { id: "C", text: "Claims: Unsafe food and drugs were once rampant AND since 1938, less unsafe food has been sold." },
+                { id: "D", text: "Claims about dangerous products once sold AND critics complaining consumers don't need the FDA." }
+            ],
+            correct: "C",
+            explanation: "This choice logically connects the historical presence of unsafe products with the positive impact of FDA regulation, leading to the conclusion that safety has improved."
+        },
+        {
+            id: 6,
+            title: "Editorial: Don't Weaken Protections on Food and Drug Safety",
+            passage: null, 
+            question: "Which hypothesis can be made based on details in the editorial?",
+            options: [
+                { id: "A", text: "Illnesses and deaths would result from weakening the FDA's power." },
+                { id: "B", text: "Consumers will not support any attempts to weaken the FDA's power." },
+                { id: "C", text: "Most companies would actually support strengthening FDA regulations." },
+                { id: "D", text: "Businesses would not try to mislead consumers if the FDA relaxed its regulations." }
+            ],
+            correct: "A",
+             explanation: "The editorial describes how unsafe products caused harm before the FDA’s regulations, implying that weakening the FDA could lead to similar outcomes."
+        },
+        {
+            id: 7,
+            title: "Editorial: Don't Weaken Protections on Food and Drug Safety",
+            passage: null, 
+            question: "Which of the following is a SUPPORTED claim in the editorial?",
+            options: [
+                { id: "A", text: "Americans take accurate food labeling for granted." },
+                { id: "B", text: "The FDA assures consumers that cosmetics will not be harmful." },
+                { id: "C", text: "Critics of the FDA have forgotten the dangers once faced by consumers." },
+                { id: "D", text: "The FDA has completely eliminated all dangerous products." }
+            ],
+            correct: "A",
+             explanation: "The editorial explicitly states: 'We take it for granted today that boxes of cereal and canned foods... are accurately labeled.'"
+        },
+
+        // --- PASSAGE 2: Drones (Questions 8-14) ---
+        {
+            id: 8,
+            title: "Drones and Privacy",
+            passage: {
+                page1: `<h3>Drones and Privacy</h3>
+                        <p><strong>Pro: Arnie Scandara, retired police officer</strong></p>
+                        <p><span class="paragraph-num">2</span> Many law enforcement agencies are on the verge of having a new tool: drones. This technology will tip the scales in their favor against criminals. Drones are remote-controlled, camera-equipped aircraft. They can be as small as birds and allow police officers to reach places that might be difficult or dangerous to access. Whether officers are collecting information about criminal activity or searching for missing persons, drones can substantially increase the ability of officers to enter risky areas without endangering lives, damaging property, or attracting attention. Agencies that possess drones have an enormous advantage over ones that do not. Unfortunately, people concerned about privacy issues have urged restricting the use of drones with federal or local laws.</p>
+                        <p><span class="paragraph-num">3</span> The Bureau of Customs and Border Protection (CBP), which is responsible for preventing terrorists and illegal weapons from entering the country, has used drones since 2005. Drones are useful in the protection of our northern and southern borders against terrorists because drones are difficult to see. A large drone flying high in the sky may be undetectable to someone smuggling guns across the border, for example. Even though the drone may be invisible from the ground, it is equipped with cameras that can capture zoom images. Without the drones, our borders would become much more penetrable.</p>
+                        <p><span class="paragraph-num">4</span> Restrictions on using drones would be a tragic blow to search-and-rescue personnel. Traditional search-and-rescue missions are very costly and dangerous. Pilots can spend days flying in bad weather, searching for missing persons. Sometimes pilots must fly through snowstorms at night. Sending drones is the perfect solution to reducing the risk and expense of using helicopters. Drones can be equipped with a wide array of tracking devices, including motion detectors. Infrared cameras are often used for capturing images at night. Once the drone spots the missing person, its facial-recognition software can identify him or her. If a broken-down car needs to be identified, the drone will also employ software that matches license plates. This can result in quick identification.</p>
+                        <p><span class="paragraph-num">5</span> The services that these valuable, time- and money-saving tools perform are vital. To return to traditional police methods would result in lost lives. Studies have shown that drones have a higher success rate than other forms of investigation. Privacy will always be an issue, but not a big one. Yes, images of innocent people will find their way onto websites. Most of the time, those people will not even know it. The only people who really need to worry about drones are people who break laws.</p>`,
+                page2: `<p><strong>Con: Rory Castillo, attorney</strong></p>
+                        <p><span class="paragraph-num">6</span> Drones can accomplish many important tasks. They can track escaped convicts in order to bring them back to justice. They can find missing children. People are even experimenting with using drones to deliver anything from pizza to flowers. A simple walk down the street will turn into an obstacle course with the number of drones people will have to avoid. However, will the good these drones allegedly provide make up for the permanent loss of privacy? We are introducing a new level of unlegislated technology into our world, where the phrase "in the privacy of your own home" will have little meaning. Laws guiding police and other agencies must be strict because privacy is sacred, and we must protect what little is left.</p>
+                        <p><span class="paragraph-num">7</span> Part of the problem is that we will see only a fraction of the total number of drones hovering in the sky. Drones can be as small as hummingbirds and almost noiseless. They may escape detection by most people. Drones can also be highly visible or hover unnoticed hundreds of feet in the air. Big or small, most will be taking pictures or videos. The small ones can hang outside windows, listening to conversations. The large ones use telescopic lenses to get up close. The images collected will end up on computers belonging to police and other agencies without our knowledge.</p>
+                        <p><span class="paragraph-num">8</span> Some people will say police should be given all the power necessary to do their jobs, meaning only criminals need to worry. However, that misses the point. Without strict laws, police will not be so careful to protect the privacy of the innocent. Maybe a drone is targeting a particular house in a particular neighborhood where criminal activity is likely occurring. A neighbor drops by the house to borrow a hammer. Suddenly, the neighbor becomes someone of interest to the police. Perhaps more than a borrowed hammer is at issue, they surmise. Why not send the drone next door to see whether any connection exists? Police make such connections without drones. What will prevent them from making the connections with drones? Only laws will prevent them.</p>
+                        <p><span class="paragraph-num">9</span> Why should we fear being watched at any time? Why should we live in a world in which closing the blinds will not keep us safe from scrutiny, in a world with drones that carry high-quality microphones as well as cameras? Privacy is not something people can just give up, like junk food. Privacy gives us time to restore our minds and our energies. Without privacy, we lose some of our dignity, and this is what will happen if there are no laws to protect us.</p>`
+            },
+            question: "Choose two pieces of evidence that Scandara uses to support the claim that drones are crucial to search-and-rescue operations.",
+            options: [
+                { id: "A", text: "Drones are difficult to detect AND Drones fly at high elevations." },
+                { id: "B", text: "Drones fly in bad weather AND Drones match car license plates." },
+                { id: "C", text: "Drones match car license plates AND Drones reduce risk of property damage." },
+                { id: "D", text: "Drones fly in bad weather AND Drones are difficult to detect." }
+            ],
+            correct: "B",
+             explanation: "Scandara states that pilots must fly through bad weather/snowstorms (which drones can handle) and that drones use software to match license plates for identification[cite: 565]."
+        },
+        {
+            id: 9,
+            title: "Drones and Privacy",
+            passage: null,
+            question: "Read this sentence: 'The only people who really need to worry about drones are people who break laws.' Why is the reasoning in this sentence flawed?",
+            options: [
+                { id: "A", text: "It implies that drones will be used only to protect people from lawbreakers." },
+                { id: "B", text: "It draws a conclusion about all people disliking drones based only on a specific population." },
+                { id: "C", text: "It contends that too many people are concerned about drones without realizing their usefulness." },
+                { id: "D", text: "It is based on the premise that because drones help catch lawbreakers only criminals should fear drones." }
+            ],
+            correct: "D",
+            explanation: "The flaw is assuming that only criminals would be affected by drones.  However, drones can also invade the privacy of innocent, law-abiding citizens[cite: 572]."
+        },
+        {
+            id: 10,
+            title: "Drones and Privacy",
+            passage: null,
+            question: "How does Castillo use exaggeration in the sentence: 'A simple walk down the street will turn into an obstacle course with the number of drones people will have to avoid.'?",
+            options: [
+                { id: "A", text: "He amplifies the deficiencies in drone technology." },
+                { id: "B", text: "He inflates how important drones are to suggest their impact." },
+                { id: "C", text: "He embellishes the potential uses of drones." },
+                { id: "D", text: "He overstates how often drones will be used to emphasize the need to regulate them." }
+            ],
+            correct: "D",
+             explanation: "Castillo exaggerates to stress that drones could become so common that they’ll significantly disrupt daily life, highlighting the need for regulation[cite: 579]."
+        },
+        {
+            id: 11,
+            title: "Drones and Privacy",
+            passage: null,
+            question: "How does Castillo use rhetorical questions in paragraph 9 to support his overall purpose?",
+            options: [
+                { id: "A", text: "to stress that the majority of people are concerned about drones" },
+                { id: "B", text: "to emphasize that people are unaware of the invasiveness of drones" },
+                { id: "C", text: "to challenge readers to take a stance on developing drone technology" },
+                { id: "D", text: "to raise doubts about living under the conditions that drones would create" }
+            ],
+            correct: "D",
+             explanation: "The rhetorical questions make readers think about the discomfort and invasion of privacy that drones could bring, encouraging them to doubt the idea of unchecked drone use[cite: 584]."
+        },
+        {
+            id: 12,
+            title: "Drones and Privacy",
+            passage: null,
+            question: "Which statement expresses an implied main idea in Castillo's essay?",
+            options: [
+                { id: "A", text: "People cannot agree on the acceptable uses of drones enough to regulate them." },
+                { id: "B", text: "Privacy rights that have been lost over time can be restored by new laws." },
+                { id: "C", text: "People cannot protect their own privacy if most drones are undetectable." },
+                { id: "D", text: "Police need as many tools as possible to connect criminals to crimes." }
+            ],
+            correct: "C",
+             explanation: "Castillo’s argument revolves around the difficulty of maintaining privacy when drones can be almost invisible (undetectable)[cite: 589]."
+        },
+        {
+            id: 13,
+            title: "Drones and Privacy",
+            passage: null,
+            question: "Castillo writes from the perspective of someone who:",
+            options: [
+                { id: "A", text: "represents a biased group of people." },
+                { id: "B", text: "feels concerned about protecting a basic civil right." },
+                { id: "C", text: "thinks that public safety is more important than privacy." },
+                { id: "D", text: "wants people to judge the value of drones for themselves." }
+            ],
+            correct: "B",
+            explanation: "Castillo emphasizes the importance of privacy, calling it 'sacred' and arguing that without it we lose dignity.  He views privacy as a fundamental civil right[cite: 594]."
+        },
+        {
+            id: 14,
+            title: "Drones and Privacy",
+            passage: null,
+            question: "If Castillo were reacting to a proposed law requiring companies to protect consumer data, which claim would he most likely make?",
+            options: [
+                { id: "A", text: "This law is necessary to preserve consumer privacy against careless handling of data." },
+                { id: "B", text: "This law is unnecessary because consumers should be more careful." },
+                { id: "C", text: "This law is necessary to decrease the demand on law enforcement." },
+                { id: "D", text: "This law is unnecessary because large companies should help law enforcement." }
+            ],
+            correct: "A",
+             explanation: "Given his emphasis on privacy as a sacred right, Castillo would likely support any law that increases protections for consumer data[cite: 600]."
+        },
+
+        // --- PASSAGE 3: Broderick City Council (Questions 15-20) ---
+        {
+            id: 15,
+            title: "Excerpt: Broderick City Council Meeting Transcript",
+            passage: {
+                page1: `<h3>Agenda Item 5: Bike lanes and streetcars downtown</h3>
+                        <p><strong>Sam Broderick, resident</strong></p>
+                        <p><span class="paragraph-num">1</span> In 1895, when my great-great-grandfather helped found this city, common sense dictated the layout. Neighborhoods were designed with sidewalks, allowing people to walk to nearby libraries, stores, and restaurants—or to take pleasant evening strolls. Bicyclists were everywhere, and streetcars were available to anyone who wanted to take longer trips.</p>
+                        <p><span class="paragraph-num">2</span> Unfortunately, in the mid-twentieth century, the American love affair with the car led our residents to the outskirts of the city, where they bought bigger homes on bigger lots. These suburbs had sidewalks, but it was impossible to use them to walk to destinations. Speeding cars and slower-moving bikes were not compatible for safe travel on the same narrow roads, and soon the bikes became an endangered species. The streetcars didn't travel to the suburbs, and soon the tracks were ripped up.</p>
+                        <p><span class="paragraph-num">3</span> I'm here today to urge a return to our roots. Need I remind anyone here of the obesity epidemic threatening our community? Mindful city planning can lead to more exercise for city residents. Building bike lanes would encourage exercise, make bicycling safer, and show that our streets are safe for everyone. New zoning laws and tax incentives that encourage businesses to locate within walking distance of our residential neighborhoods could be another plan. Finally, installing new rails for streetcars to link the suburbs to the city center will also bring new businesses to downtown while alleviating traffic congestion and pollution.</p>
+                        <p><span class="paragraph-num">4</span> This will cost money, but the amount our city spends can be matched on a one-to-one basis by the federal government. The Economic Development Administration has grants available that provide up to $100,000 of funding for technical assistance and up to $2 million for construction projects if we invest in these programs. Let's admit that we've strayed from the vision our founders had—and create the city Broderick used to be. Thank you.</p>`,
+                page2: `<p><strong>Suzanne Gibb, resident</strong></p>
+                        <p><span class="paragraph-num">5</span> Good evening. Like many of you, I have lived here all my life. I have an opinion that is slightly different from Mr. Broderick's on the way our city should remedy our transportation problem.</p>
+                        <p><span class="paragraph-num">6</span> If the question is whether we should develop new modes of transportation in our community, I think almost everyone would agree that the answer is yes. But that's not the question. Rather, we are discussing whether the city should increase taxes, develop zoning laws, and grant businesses incentives that would pay for these things.</p>
+                        <p><span class="paragraph-num">7</span> And to all that, I say, "Absolutely not."</p>
+                        <p><span class="paragraph-num">8</span> Yes, painting stripes for bike lanes is inexpensive, but our city should be spending its money on many more important things. Unemployment and poverty are high. We need jobs. We need school improvements. And from a transportation standpoint, shouldn't we be maintaining the streets we already have?</p>
+                        <p><span class="paragraph-num">9</span> In previous conversations I've had with Mr. Broderick, he has mentioned projects that are simply not practical. For example, streetcars are incredibly expensive to build and maintain, even with matching federal funding; further, once streetcars are in place, there's no guarantee that people will ride them, because passengers can visit only spots on the streetcar lines. We often hear, "Let's get people out of their cars," but I believe most people will always pick the freedom to drive themselves where they want to go. Then there is the problem of creating rail schedules. Most often these are created to help only commuters and provide no service to the rest of us.</p>
+                        <p><span class="paragraph-num">10</span> Mr. Broderick mentioned obesity. It is an unfortunate problem, but decisions about eating and exercise are personal ones. They are reminders that real freedom is not always pretty. If government is going to eradicate obesity, what's the next step—an "obesity tax" on candy and cola?</p>
+                        <p><span class="paragraph-num">11</span> If we are talking about jobs, let's talk about creating permanent, not temporary, jobs. Let's talk about manufacturing jobs that bring long-term employment. Many of our residents have the technical skills for manufacturing work, so we could use those kinds of jobs in this city. However, no manufacturing plant could be built in our limited space downtown, so streetcars would not aid in creating those much-needed jobs. Our best solution in terms of job creation is to simply maintain the roads we already have.</p>
+                        <p><span class="paragraph-num">12</span> If I don't walk much, don't own a bike, and am opposed to streetcars, why should I pay extra taxes for these things? I appreciate Mr. Broderick's homage to our city's past, but this is a new age, and the path forward isn't going to be found by imitating yesterday. Thank you.</p>`
+            },
+            question: "How does Broderick's use of the term 'endangered species' add to the meaning of the ideas expressed in paragraph 2?",
+            options: [
+                { id: "A", text: "It emphasizes a loss." },
+                { id: "B", text: "It heightens the need for action." },
+                { id: "C", text: "It exaggerates the influence of technology." },
+                { id: "D", text: "It explains how forms of transportation become obsolete." }
+            ],
+            correct: "B",
+             explanation: "Broderick uses 'endangered species' to convey that bicycles are almost gone, emphasizing the urgency of restoring bike lanes to prevent them from disappearing altogether[cite: 605]."
+        },
+        {
+            id: 16,
+            title: "Excerpt: Broderick City Council Meeting Transcript",
+            passage: null,
+            question: "Which statement accurately characterizes the relationship between city planning and obesity in Broderick's speech?",
+            options: [
+                { id: "A", text: "Improvements in city planning can alleviate the problem of obesity in the community." },
+                { id: "B", text: "The dramatic increase in obesity in the community has been caused by poor city planning." },
+                { id: "C", text: "Excesses in city planning parallel the factors that contribute to the prevalence of obesity." },
+                { id: "D", text: "The attitudes about past city planning differ from the feelings about increased rates of obesity." }
+            ],
+            correct: "A",
+             explanation: "Broderick suggests that better city planning (bike lanes, walkable neighborhoods) can lead to more exercise, which could help reduce obesity[cite: 611]."
+        },
+        {
+            id: 17,
+            title: "Excerpt: Broderick City Council Meeting Transcript",
+            passage: null,
+            question: "How does Gibb respond to Broderick's argument?",
+            options: [
+                { id: "A", text: "by insisting on the need for more jobs" },
+                { id: "B", text: "by challenging the direction of the discussion" },
+                { id: "C", text: "by questioning the validity of evidence presented" },
+                { id: "D", text: "by calling for the cost of streetcars to be further researched" }
+            ],
+            correct: "B",
+             explanation: "Gibb challenges the idea that the city should prioritize taxes for transportation projects, focusing instead on jobs and practical issues like road maintenance[cite: 616]."
+        },
+        {
+            id: 18,
+            title: "Excerpt: Broderick City Council Meeting Transcript",
+            passage: null,
+            question: "Which summary best reflects Gibb's argument?",
+            options: [
+                { id: "A", text: "Lifelong residents who do not own bikes should not have to pay taxes for bike lanes." },
+                { id: "B", text: "The city should not increase taxes for impractical projects; it is better to maintain present systems." },
+                { id: "C", text: "The city needs to create jobs and improve transportation through manufacturing plants." },
+                { id: "D", text: "Streetcars are not practical as they would be used by only a small segment of the population." }
+            ],
+            correct: "B",
+             explanation: "Gibb criticizes the idea of spending money on projects like streetcars and bike lanes that she deems impractical, emphasizing that the city should maintain current infrastructure."
+        },
+        {
+            id: 19,
+            title: "Excerpt: Broderick City Council Meeting Transcript",
+            passage: null,
+            question: "How does the argument-counterargument structure of Gibb's speech support her ideas?",
+            options: [
+                { id: "A", text: "It shows that she understands the needs of the city better than Broderick does." },
+                { id: "B", text: "It demonstrates that she is willing to accept Broderick's position." },
+                { id: "C", text: "It exposes some of the contradictions that Broderick ignores." },
+                { id: "D", text: "It suggests that she has considered Broderick's perspective." }
+            ],
+            correct: "C",
+             explanation: "Gibb uses a counterargument structure to highlight contradictions in Broderick's proposal, particularly focusing on the impracticality and costs associated with his nostalgic vision."
+        },
+        {
+            id: 20,
+            title: "Excerpt: Broderick City Council Meeting Transcript",
+            passage: null,
+            question: "Which conclusion about proposed changes in transportation do both speakers support?",
+            options: [
+                { id: "A", text: "Changes would affect citizens' health." },
+                { id: "B", text: "Changes would increase with federal grants." },
+                { id: "C", text: "Changes would improve economic conditions in the city." },
+                { id: "D", text: "Changes would decrease traffic congestion throughout the city." }
+            ],
+            correct: "C",
+             explanation: "Both Broderick and Gibb acknowledge that transportation changes could have economic impacts—Broderick in terms of attracting business downtown and Gibb regarding job creation[cite: 634]."
+        },
+
+        // --- PASSAGE 4: Prescribed Burns (Questions 21-29) ---
+        {
+            id: 21,
+            title: "Guest Column: Fight Fire with Fire",
+            passage: {
+                page1: `<h3>Guest Column: Fight Fire with Fire</h3>
+                        <p><strong>by Paula Lehner, Director, Riverton Land Management Council</strong></p>
+                        <p><span class="paragraph-num">1</span> Here's an alarming number: $2 billion, the amount the U.S. Forest Service spends each year on wildfire suppression. No one is claiming that we should stop fighting these fires, but there is a scientifically proven way to limit their spread: by setting controlled, or prescribed, burns. These smaller fires, which clear accumulated dead or diseased plant life from forests and other areas, are far less hazardous than the uncontrolled wildfires that are increasing in frequency. By regularly burning up decaying vegetation, smaller fires eliminate that potential fuel for much larger fires. Less plant-matter fuel on the ground helps slow the progress of unwanted fires before they ever start.</p>
+                        <p><span class="paragraph-num">2</span> In addition to causing fuel buildup, wildfire suppression has other negative consequences. For example, wildfires can purge insect infestations. In nature, small fires normally thin the population of insects in an area, but in the absence of those fires there is little to stop insect populations from increasing to unnaturally high levels. Further, many plants developed their life cycles in response to periodic natural fires from lightning strikes and other sources; these plants need fire if they are to remain healthy. Burning, as opposed to wildfire suppression, also helps create ash, which returns nutrients to the soil and can help new seeds germinate.</p>
+                        <p><span class="paragraph-num">3</span> Certainly, there will always be fires that we have to fight. People and their homes have to be protected. But the fact that more and more homes are being built near wilderness areas, many right here in Riverton, means that the burden on land management agencies and their brave firefighters is increasing. We need the right tools if we are going to continue to do our jobs effectively, and those tools include prescribed burns.</p>
+                        <p><span class="paragraph-num">4</span> There is no way around it. We have to fight fire with fire.</p>`,
+                page2: `<h3>Letter to the Editor: Prescribed Burns</h3>
+                        <p><strong>Roy Rodriguez, resident Riverton</strong></p>
+                        <p><span class="paragraph-num">5</span> I found Paula Lehner's opinion piece about prescribed burns nothing less than horrifying. In her zeal, she neglected to mention even one of the many criticisms of prescribed burns. First, consider this appalling statistic: one in every 500 prescribed burns gets out of control, and while that may sound like a small fraction, just imagine if that one raging fire were the one Lehner had decided to set near your house. In 2009, a "controlled" fire set in Yosemite National Park was intended to burn 91 acres; instead it consumed 5,000 acres.</p>
+                        <p><span class="paragraph-num">6</span> As for her ridiculous idea that "controlled" fires are needed to rid areas of wildfire fuel, doesn't she realize that fire isn't the only way to eliminate unwanted plants? Has she not heard of mechanical and chemical thinning—in simple terms, the use of power tools and herbicides?</p>
+                        <p><span class="paragraph-num">7</span> Finally—and this is the worst omission of all—she did not mention the costs to the surrounding area of the fires she wants to set. Riverton has, in the past year, hit all-time high air pollution levels, and smoke from Lehner's fires would only worsen those numbers. Has she bothered to research the number of allergy and asthma sufferers in our region? Does she know that, nationwide, the incidence of allergies and asthma is rising? Is she planning to personally hand out face masks to affected individuals, or does she have some exciting new smoke-containment technology at her disposal? Ms. Lehner should do more research before recommending a dangerous path for our community. We must fight the fire, not add fuel to it.</p>`
+            },
+            question: "What hypothesis can be made based on the details Lehner gives in paragraph 2?",
+            options: [
+                { id: "A", text: "Plants whose life cycles depend on fires caused by lightning strikes will become extinct without prescribed burns." },
+                { id: "B", text: "There will be more plant growth in an area that has undergone a prescribed burn than in an area that has not." },
+                { id: "C", text: "Plants in areas that do not undergo regular prescribed burns will experience damage from insects." },
+                { id: "D", text: "Prescribed burns will restore more nutrients to the soil than natural fires." }
+            ],
+            correct: "C",
+             explanation: "Lehner explains that wildfires (or prescribed burns) naturally thin insect populations, preventing infestations. Without these burns, plants might suffer from insect damage[cite: 640]."
+        },
+        {
+            id: 22,
+            title: "Letter to the Editor: Prescribed Burns",
+            passage: null,
+            question: "How does Rodriguez use rhetorical questions in paragraph 6 to support his purpose?",
+            options: [
+                { id: "A", text: "He uses them to anticipate and counter likely objections to his argument." },
+                { id: "B", text: "He uses them to provide a framework for further discussion of the issue." },
+                { id: "C", text: "He uses them to structure the remaining points of his argument." },
+                { id: "D", text: "He uses them to identify a weakness of the opposing argument." }
+            ],
+            correct: "D",
+             explanation: "Rodriguez uses rhetorical questions to highlight the flaws in Lehner’s argument, particularly the failure to consider alternative methods (mechanical and chemical thinning)[cite: 647]."
+        },
+        {
+            id: 23,
+            title: "Letter to the Editor: Prescribed Burns",
+            passage: null,
+            question: "Which detail in Rodriguez's letter supports the idea that there are disadvantages associated with controlled fires?",
+            options: [
+                { id: "A", text: "\"A fire isn't the only way to eliminate unwanted plants...\"" },
+                { id: "B", text: "\"Has she not heard of mechanical and chemical thinning...?\"" },
+                { id: "C", text: "\"Riverton has, in the past year, hit all-time high air pollution levels... smoke... would only worsen those numbers.\"" },
+                { id: "D", text: "\"... nationwide, the incidence of allergies and asthma is rising...\"" }
+            ],
+            correct: "C",
+             explanation: "Rodriguez mentions the negative impact of smoke on already high air pollution levels, illustrating a direct disadvantage of prescribed burns[cite: 653]."
+        },
+        {
+            id: 24,
+            title: "Letter to the Editor: Prescribed Burns",
+            passage: null,
+            question: "Which idea about the effect of prescribed burns is included in Rodriguez's letter?",
+            options: [
+                { id: "A", text: "They result in decreased sales of power tools and herbicides." },
+                { id: "B", text: "They result in reduced enthusiasm about fighting air pollution." },
+                { id: "C", text: "They cause financial hardship for organizations that fight fires." },
+                { id: "D", text: "They cause respiratory problems for increasing numbers of people." }
+            ],
+            correct: "D",
+             explanation: "Rodriguez argues that smoke from prescribed burns could worsen air quality and exacerbate respiratory issues for people with asthma and allergies[cite: 658]."
+        },
+        {
+            id: 25,
+            title: "Letter to the Editor: Prescribed Burns",
+            passage: null,
+            question: "How does Rodriguez build his argument that \"Lehner should do more research\"?",
+            options: [
+                { id: "A", text: "Rodriguez brings up several issues relevant to prescribed burns that Lehner fails to address." },
+                { id: "B", text: "Rodriguez repeatedly casts doubt on Lehner's qualifications." },
+                { id: "C", text: "Rodriguez raises numerous questions about whether Lehner's statistics are accurate." },
+                { id: "D", text: "Rodriguez demonstrates that Lehner is an outsider to the community." }
+            ],
+            correct: "A",
+             explanation: "Rodriguez points out multiple concerns, such as air pollution, alternatives to fire, and the risk of burns getting out of control, which Lehner overlooks[cite: 663]."
+        },
+        {
+            id: 26,
+            title: "Letter to the Editor: Prescribed Burns",
+            passage: null,
+            question: "Which conclusion is supported by Rodriguez's letter?",
+            options: [
+                { id: "A", text: "Prescribed burns have caused damage to residential areas." },
+                { id: "B", text: "The size of prescribed burns and the smoke they create are difficult to control." },
+                { id: "C", text: "Mechanical and chemical thinning are more successful than fire." },
+                { id: "D", text: "Inventing new smoke-containment technologies would increase effectiveness." }
+            ],
+            correct: "B",
+             explanation: "Rodriguez highlights an example where a controlled burn became uncontrollable (Yosemite) and raises concerns about smoke pollution[cite: 668]."
+        },
+        {
+            id: 27,
+            title: "Guest Column: Fight Fire with Fire",
+            passage: null,
+            question: "What is the impact of Lehner's use of the word \"tools\" in paragraph 3?",
+            options: [
+                { id: "A", text: "It minimizes the emotional reaction people often have to prescribed burns." },
+                { id: "B", text: "It indicates that using prescribed burns makes firefighting similar to other trades." },
+                { id: "C", text: "It emphasizes that prescribed burns should be used on under specific conditions." },
+                { id: "D", text: "It suggests that prescribed burns have costs similar to other implements used by firefighters." }
+            ],
+            correct: "A",
+             explanation: "Referring to prescribed burns as 'tools' frames them as practical necessities, downplaying emotional concerns and focusing on their utility[cite: 673]."
+        },
+        {
+            id: 28,
+            title: "Fight Fire with Fire / Prescribed Burns",
+            passage: null,
+            question: "How are the conclusions of Lehner's column and Rodriguez's letter similar?",
+            options: [
+                { id: "A", text: "Both convey the idea that firefighters should have a say in the use of prescribed burns." },
+                { id: "B", text: "Both convey the idea that prescribed burns are simply one element of wildfire prevention." },
+                { id: "C", text: "Both convey the idea that the subject of prescribed burns leaves no room for compromise." },
+                { id: "D", text: "Both convey the idea that the effectiveness of prescribed burns has not yet been sufficiently studied." }
+            ],
+            correct: "C",
+             explanation: "Lehner asserts the necessity of prescribed burns ('There is no way around it'), while Rodriguez strongly opposes them ('We must fight the fire, not add fuel to it'), showing both believe their stance is non-negotiable[cite: 678]."
+        },
+        {
+            id: 29,
+            title: "Guest Column: Fight Fire with Fire",
+            passage: null,
+            question: "Which evidence does Lehner use to support her claim that 'Wildfires can be beneficial'?",
+            options: [
+                { id: "A", text: "More homes are being built near wilderness areas." },
+                { id: "B", text: "Uncontrolled wildfires are becoming more frequent." },
+                { id: "C", text: "Small fires thin populations of insects." },
+                { id: "D", text: "Prescribed burns cost $2 billion." }
+            ],
+            correct: "C",
+             explanation: "Lehner argues that wildfires are beneficial because 'small fires normally thin the population of insects in an area'[cite: 687]."
+        },
+
+        // --- PASSAGE 5: State of the Union (Questions 30-36) ---
+        {
+            id: 30,
+            title: "The State of the Union Address",
+            passage: {
+                page1: `<h3>The State of the Union Address</h3>
+                        <p><strong>by Adelaide Jackson, editor for HistoryWeb.org</strong></p>
+                        <p><span class="paragraph-num">1</span> The State of the Union address is mandated by the U.S. Constitution, Article II, Section 3, Clause 1. In the address, the president must provide Congress with a status report on the conditions of America. The Constitution does not specify when or how the president should deliver the address. However, in most years the president has given the speech early in the year—just after Congress has reconvened—either in written form or in person.</p>
+                        <p><span class="paragraph-num">2</span> In 1790, President George Washington delivered the first State of the Union address in person to Congress. Washington's immediate successor, John Adams, also delivered the address in person. However, when Thomas Jefferson took office, he chose to forgo the practice. He claimed it was too much like the approach used by the government from which the United States had fought to gain its independence. Instead, Jefferson chose to put remarks to Congress in a written report.</p>
+                        <p><span class="paragraph-num">3</span> In the twentieth century, this approach changed—as did several key elements of the address. Woodrow Wilson resumed personal delivery of the speech in 1913. In 1923, Calvin Coolidge expanded the audience of the address to the nation by delivering the speech over the radio. In 1947, Harry Truman's speech was the first televised State of the Union address. George W. Bush became the first president to have his address transmitted live on the Internet in 2002 (see Figure 1).</p>
+                        <p><span class="paragraph-num">4</span> In addition to the changing delivery and audience, the name and role of the address has changed over the centuries. In the eighteenth century, the speech was known as the Annual Message. In the mid-twentieth century, the phrase "State of the Union" was coined by the thirty-second president, Franklin D. Roosevelt.</p>
+                        <p><span class="paragraph-num">5</span> In the formative years of the United States, the address was a presidential duty dictated by the founding members of the government. By the middle of the last century, though, the address had grown to an important political tool wielded by the president and criticized by the president's opponents.</p>`,
+                page2: `<h3>The Relevance of the State of the Union Address</h3>
+                        <p><strong>by Clark Atel, contributor for Media Matters Weekly</strong></p>
+                        <p><span class="paragraph-num">6</span> Over the past few decades, the percentage of Americans who watch the State of the Union address on television has declined, according to Nielsen Media Services (see Chart 1). However, this decline does not indicate that the speech is no longer relevant to the country and its operations. Instead, it points to a shift both in how the president uses the address and the manner in which the American public gains access to the president's message.</p>
+                        <p><span class="paragraph-num">7</span> In the eighteenth and nineteenth centuries, the State of the Union was delivered to the Congress and reported to the public in newspapers. With the inventions of radio, television, and the Internet, the American public went from recipients of day-old news to in-real-time audience members. As the demographic of the address's audience shifted, so did the tone and purpose of the address. Presidents in the twentieth century began using the tool less as a mechanism for updating the country on its status and more as a method for promoting presidential policy.</p>
+                        <p><span class="paragraph-num">8</span> According to a 2009 report by the Congressional Research Service (CRS), modern-day presidents have—successfully—used the State of the Union address to promote their policy proposals to the American public. The report cites an analysis of State of the Union addresses from 1946 to 2003. In that analysis, the correlation was made between the number of words the speaking president devoted to an issue and the percentage of the American public that identified that issue as a national priority.</p>
+                        <p><span class="paragraph-num">9</span> In the twenty-first century, information about presidential policy is constantly available via 24-hour news channels on cable television and over the Internet. This dramatic shift in information access has resulted in a decrease in the number of real-time viewers of State of the Union addresses. However, live viewing is only one way to learn what the president says. The message is available in transcripts, video posts, and excerpts—all formats in which the address is propagated over the Internet. For instance, typing "State of the Union" into a popular Internet search engine returns nearly two million possible options for Internet users to watch or read the address. Furthermore, searching a common video website shows that a video of the 2010 State of the Union address posted by the White House was viewed almost half a million times. This posting was only one of many, some of which had also been viewed hundreds of thousands times. This evidence is indicative of the continuing relevance of the State of the Union address. Fewer Americans are watching the address via live television, but it still influences American voters and public discourse.</p>`
+            },
+            question: "Read this sentence from paragraph 1: 'The Constitution does not specify when or how the president should deliver the address.' What can readers infer from the sentence?",
+            options: [
+                { id: "A", text: "The writers of the Constitution did not view the president's address as a high priority." },
+                { id: "B", text: "The Constitution does not restrict the content of the president's public communication." },
+                { id: "C", text: "The Constitution does not protect the right of the president to present a political agenda." },
+                { id: "D", text: "The writers of the Constitution did not dictate the methods the president must use to give the address." }
+            ],
+            correct: "D",
+             explanation: "The sentence directly states that the Constitution does not specify the details of how or when the address should be delivered, which implies that the Founders left the method to the president's discretion[cite: 691]."
+        },
+        {
+            id: 31,
+            title: "The State of the Union Address",
+            passage: null,
+            question: "How do the data in Figure 1 extend the information in Jackson's article?",
+            options: [
+                { id: "A", text: "by showing how technology has affected the address" },
+                { id: "B", text: "by revealing when the address saw the greatest change" },
+                { id: "C", text: "by illustrating how changes to the address have affected its purpose" },
+                { id: "D", text: "by highlighting important developments in the history of the address" }
+            ],
+            correct: "D",
+            explanation: "Jackson's article discusses historical changes in how the State of the Union address has been delivered.  Figure 1 provides a timeline of these changes (radio, TV, Internet), thus highlighting key developments[cite: 697]."
+        },
+        {
+            id: 32,
+            title: "The State of the Union Address",
+            passage: null,
+            question: "Which conclusion is best supported by Jackson's article?",
+            options: [
+                { id: "A", text: "State of the Union addresses will continue to change in the future." },
+                { id: "B", text: "Future presidents will look to previous State of the Union addresses for inspiration." },
+                { id: "C", text: "State of the Union addresses will be received in the future with increasing criticism." },
+                { id: "D", text: "Future presidents will emphasize style over substance in their State of the Union addresses." }
+            ],
+            correct: "A",
+             explanation: "Jackson's article outlines how the State of the Union has evolved over time due to technological and societal changes, suggesting that it will likely continue to evolve[cite: 703]."
+        },
+        {
+            id: 33,
+            title: "The Relevance of the State of the Union Address",
+            passage: null,
+            question: "Select the statements that best express Atel's purposes for writing his article.",
+            options: [
+                { id: "A", text: "To argue that the address is of interest to the American public AND To analyze findings on TV viewership." },
+                { id: "B", text: "To compare the effectiveness of different media AND To persuade readers to research politics." },
+                { id: "C", text: "To emphasize benefits of real-time news AND To analyze word counts in addresses." },
+                { id: "D", text: "To argue that the address is obsolete AND To promote internet usage." }
+            ],
+            correct: "A",
+             explanation: "Atel’s article argues that despite a decline in live viewership, the State of the Union remains relevant (of interest) and he analyzes data on television viewership trends[cite: 707]."
+        },
+        {
+            id: 34,
+            title: "The Relevance of the State of the Union Address",
+            passage: null,
+            question: "Read this sentence from paragraph 9: 'Fewer Americans are watching the address via live television, but it still influences American voters and public discourse.' Which idea mentioned in Atel's article does this sentence support?",
+            options: [
+                { id: "A", text: "that coverage of the State of the Union in real time is important to the American people" },
+                { id: "B", text: "that the State of the Union has changed from being an update on the status of the nation" },
+                { id: "C", text: "that more of the American public is accessing the State of the Union through newer technology" },
+                { id: "D", text: "that analysts record the numbers of words in the State of the Union that are devoted to particular issues" }
+            ],
+            correct: "C",
+             explanation: "Atel's article notes that while live television viewership has declined, people continue to access the address through other means such as the Internet, supporting the idea that technology has shifted how people engage with the address[cite: 713]."
+        },
+        {
+            id: 35,
+            title: "The State of the Union Address / Relevance",
+            passage: null,
+            question: "How are Jackson's and Atel's articles similar?",
+            options: [
+                { id: "A", text: "Both articles discuss the audience's changing experience of the State of the Union address." },
+                { id: "B", text: "Both articles provide insight into the founding leaders' view of the State of the Union address." },
+                { id: "C", text: "Both articles consider the effects of the media's overexposure of the State of the Union address." },
+                { id: "D", text: "Both articles describe the Internet's options for viewing or reading the State of the Union address." }
+            ],
+            correct: "A",
+             explanation: "Both articles explore how the audience's experience with the State of the Union address has evolved due to changes in technology and media consumption[cite: 717]."
+        },
+        {
+            id: 36,
+            title: "The State of the Union Address / Relevance",
+            passage: null,
+            question: "Based on the information in the two articles, Jackson and Atel share which perspective?",
+            options: [
+                { id: "A", text: "The State of the Union address has become an important political tool for the president." },
+                { id: "B", text: "The State of the Union address influences the American public more than it influences Congress." },
+                { id: "C", text: "Interest in watching a live broadcast of the State of the Union address has declined in recent years." },
+                { id: "D", text: "The Internet has decreased the importance of the president delivering the State of the Union address to Congress." }
+            ],
+            correct: "A",
+             explanation: "Both articles emphasize how the State of the Union address has evolved from a simple constitutional duty to a significant political tool for promoting presidential policies[cite: 723]."
+        },
+
+        // --- PASSAGE 6: Duck (Questions 37-43) ---
+        {
+            id: 37,
+            title: "Duck",
+            passage: {
+                page1: `<h3>Duck</h3>
+                        <p><span class="paragraph-num">1</span> Good morning, it's 4:45 a.m., and today after I made the fire I just sat for ten minutes doing nothing. Every so often I yawned, leaning forward in my chair with my elbows on my knees and my hands clasped. Sometimes a yawn will take on a life of its own, becoming larger and more extensive than I could have foretold, forcing me to bow my head and gape until several drops of saliva, fed by streams on the insides of my cheeks, collect at the corners of my mouth and fall to the floor. After a few large down-yawns like these, my eyes are lubricated and I can think more clearly. I don't know whether scientific studies of the human yawn have taken into account the way it helps to lubricate the eyeballs.</p>
+                        <p><span class="paragraph-num">2</span> I do worry about the duck in the cold. She's probably awake. We have a duck that lives in a doghouse outside. At night we drape a blanket over the doghouse and put a portable window screen over its front entrance. The screen is there to keep out foxes and coyotes. There is a red fox that lives on the hill with a bushy horizontal tail that is almost as big as he is, and at night sometimes you can hear the coyotes hooting from the fields on the other side of the river.</p>
+                        <p><span class="paragraph-num">3</span> The duck's blue dish freezes overnight. Every morning, before I leave for work (dropping Phoebe at school on the way), I hit the bowl upside down against a snow-pile and a disk of ice plops out: the bowl is self-cleaning in this weather. There are several other ice disks lying around in the snow, and these are pecked at by crows in the daytime. They look like UFOs, or maybe more like corneas—the layer of half-dissolved duck food frozen at the upturned bottom is the iris. The duck emerges, making her tiny rapid cheeps, excited over the prospect of the warm water, which steams when I pour it in the bowl. She makes long scoops of water with her under beak and then straightens her neck to let the warmth slide down. I hold out a handful of feed, and she goes at it with her beak, very fast, with much faster movements than humans can make, moving like the typing ball on an old IBM Selectric. Some of the feed falls in the water, and that gets her crazy: she roots around in the swampy warmth, rapping at the bottom and finding all the nuggets that swirl there, making the water cloudy with the outflow from her throat. After a last burst of eating she looks up and is still, working her neck twice to settle her breakfast, and she walks out with me down the driveway. Sometimes here she will flap her wings hard, high-stepping in place without becoming airborne, like a jogger at a stoplight; sometimes she takes flight, although she hasn't completely refined her landings. Her eyes are on the sides of her head: she has to turn away from me to look up at me, then out at the world, then up at me again.</p>`,
+                page2: `<p><span class="paragraph-num">4</span> Last night I was lying in bed when I heard a terribly sad sound, as of a cat in distress or an infant keening in the cold: long, slow, heart-rending cries. I half rose and held my breath and listened intently—was it the duck?—but the sound had stopped. I almost woke Claire to ask her what I should do. And then, as I resumed breathing, I realized that I was hearing a whistling coming from some minor obstruction in my own nose as I breathed.</p>
+                        <p><span class="paragraph-num">5</span> At times, when I sit here, a long series of daytime thoughts will pass through me—thoughts connected with work or, say, with town politics. That's all right—let those thoughts pass through you. You hear them coming, like a freight train with the whistle and the dinging; they take several minutes to go by, and then they're gone. Remember that it's very early in the morning—early, early, early, early. Sometimes the stars are thrillingly sharp when I first get up and stand at the window on the landing of the stairs: private needle-holes of exactitude in the stygian diorama. Orion's belt is the only constellation that I recognize easily. The apportioning of stars into constellations is unnecessary: their anonymity enhances the sense of infinitude. This morning I saw a long pale mark like a scar across the heavens. It was the trail of a high jet, a night flight from somewhere to somewhere, lit from the underside by the setting moon. "A moonlit contrail," I whispered to myself, and then I came downstairs and felt for the coffeemaker.</p>`
+            },
+            question: "Why does the author describe the duck's bowl as self-cleaning?",
+            options: [
+                { id: "A", text: "The duck eats all of the food every night, leaving the bowl empty." },
+                { id: "B", text: "The duck food sticks to the frozen water when the bowl is emptied." },
+                { id: "C", text: "The duck food scatters about the yard when the bowl is knocked over." },
+                { id: "D", text: "The duck displaces the food from the bowl when she drinks the warm water." }
+            ],
+            correct: "B",
+             explanation: "The narrator states that when he hits the bowl against the snow, a disk of ice with the layer of frozen duck food comes out. This process removes any leftover food, making the bowl 'self-cleaning'[cite: 729]."
+        },
+        {
+            id: 38,
+            title: "Duck",
+            passage: null,
+            question: "In paragraph 5, how does the author's use of the freight train image affect the meaning of the passage?",
+            options: [
+                { id: "A", text: "The train image illustrates the narrator's ability to ignore unimportant thoughts." },
+                { id: "B", text: "The train image clarifies why the narrator has multiple thoughts in succession." },
+                { id: "C", text: "The train image highlights the narrator's desire to spend time doing nothing." },
+                { id: "D", text: "The train image emphasizes why the narrator fixates on certain sounds." }
+            ],
+            correct: "A",
+             explanation: "The narrator compares his thoughts to a passing freight train, suggesting that while the thoughts are loud and present, they eventually pass by and are gone, illustrating how he allows them to pass without fixating on them[cite: 737]."
+        },
+        {
+            id: 39,
+            title: "Duck",
+            passage: null,
+            question: "What can the reader infer from this sentence: '\"A moonlit contrail,\" I whispered to myself, and then I came downstairs and felt for the coffeemaker'?",
+            options: [
+                { id: "A", text: "The narrator casually accepts that nature and humans interconnect." },
+                { id: "B", text: "The narrator changes his behavior because of something in the sky." },
+                { id: "C", text: "The narrator believes ordinary tasks intrude on the beauty of nature." },
+                { id: "D", text: "The narrator recovers his composure after experiencing an unusual event." }
+            ],
+            correct: "A",
+             explanation: "The narrator observes the contrail, a mix of human activity (airplane) and natural beauty (moonlight), and casually acknowledges it before moving on, suggesting a peaceful coexistence between nature and human actions[cite: 742]."
+        },
+        {
+            id: 40,
+            title: "Duck",
+            passage: null,
+            question: "Which represents the correct order of events in the passage?",
+            options: [
+                { id: "A", text: "Duck walks with narrator -> Cleans bowl -> Duck eats -> Hears nose whistle" },
+                { id: "B", text: "Hears nose whistle -> Cleans bowl -> Duck eats -> Duck walks with narrator" },
+                { id: "C", text: "Cleans bowl -> Duck comes out -> Duck eats -> Duck walks with narrator" },
+                { id: "D", text: "Duck eats -> Cleans bowl -> Duck comes out -> Hears nose whistle" }
+            ],
+            correct: "C",
+             explanation: "Order: 1. Cleans bowl (Para 3), 2. Duck emerges (Para 3), 3. Duck eats/fusses (Para 3), 4. Duck walks with narrator (End of Para 3) [cite: 749-754]."
+        },
+        {
+            id: 41,
+            title: "Duck",
+            passage: null,
+            question: "Why is the duck important to the narrator?",
+            options: [
+                { id: "A", text: "The narrator thinks the duck is symbolic of the natural world." },
+                { id: "B", text: "The narrator feels responsible for the duck because it relies on him." },
+                { id: "C", text: "The narrator has transferred his affection for his old dog to the duck." },
+                { id: "D", text: "The narrator shows his love for his daughter through his care of the duck." }
+            ],
+            correct: "B",
+             explanation: "The narrator expresses concern about the duck’s well-being in the cold and performs a detailed routine to care for it, indicating a deep sense of responsibility[cite: 757]."
+        },
+        {
+            id: 42,
+            title: "Duck",
+            passage: null,
+            question: "Based on details in the excerpt, which inference can be made about the narrator?",
+            options: [
+                { id: "A", text: "He is concerned about local politics." },
+                { id: "B", text: "He resents doing chores every morning." },
+                { id: "C", text: "He is contemplative and enjoys observing nature." },
+                { id: "D", text: "He keeps the rest of the world out of his personal life." }
+            ],
+            correct: "C",
+             explanation: "The narrator’s detailed observations about yawning, the duck, the stars, and the contrail suggest a contemplative nature and enjoyment of the simple details in his environment[cite: 763]."
+        },
+        {
+            id: 43,
+            title: "Duck",
+            passage: null,
+            question: "Which statement expresses the central theme of this excerpt?",
+            options: [
+                { id: "A", text: "Family is of the utmost importance." },
+                { id: "B", text: "Only the strong survive in the natural world." },
+                { id: "C", text: "Contentment can be found in the simplest activities." },
+                { id: "D", text: "People struggle to sort out the significant from the trivial." }
+            ],
+            correct: "C",
+             explanation: "The narrator’s peaceful morning routine, simple interactions with the duck, and appreciation for nature suggest that he finds contentment in these basic, quiet activities[cite: 769]."
+        },
+
+        // --- PASSAGE 7: A Christmas Memory (Questions 44-50) ---
+        {
+            id: 44,
+            title: "Excerpt from 'A Christmas Memory' by Truman Capote",
+            passage: {
+                page1: `<h3>Excerpt from "A Christmas Memory" by Truman Capote</h3>
+                        <p><span class="paragraph-num">1</span> Imagine a morning in late November. A coming of winter morning more than twenty years ago. Consider the kitchen of a spreading old house in a country town. A great black stove is its main feature, but there is also a big round table and a fireplace with two rocking chairs placed in front of it. Just today the fireplace commenced its seasonal roar.</p>
+                        <p><span class="paragraph-num">2</span> A woman with shorn white hair is standing at the kitchen window. She is wearing tennis shoes and a shapeless gray sweater over a summery calico dress. She is small and sprightly, like a bantam hen; but, due to a long youthful illness, her shoulders are pitifully hunched. Her face is remarkable—not unlike Lincoln's, craggy like that, and tinted by sun and wind, but it is delicate too, finely boned, and her eyes are sherry-colored and timid. "Oh my," she exclaims, her breath smoking the windowpane, "it's fruitcake weather!"</p>
+                        <p><span class="paragraph-num">3</span> The person to whom she is speaking is myself. I am seven, she is sixty-something. We are cousins, very distant ones, and we have lived together—well, as long as I can remember. Other people inhabit the house, relatives; and though they have power over us, and frequently make us cry, we are not, on the whole, too much aware of them. We are each other's best friend. She calls me Buddy, in memory of a boy who was formerly her best friend. The other Buddy died in the 1880's, when she was still a child. She is still a child.</p>
+                        <p><span class="paragraph-num">4</span> "I knew it before I got out of bed," she says, turning away from the window with a purposeful excitement in her eyes. "The courthouse bell sounded so cold and clear. And there were no birds singing; they've gone to warmer country, yes indeed. Oh, Buddy, stop stuffing biscuit and fetch our buggy. Help me find my hat. We've thirty cakes to bake."</p>
+                        <p><span class="paragraph-num">5</span> It's always the same: a morning arrives in November, and my friend, as though officially inaugurating the Christmas time of year that exhilarates her imagination and fuels the blaze of her heart, announces: "It's fruitcake weather! Fetch our buggy. Help me find my hat."</p>`,
+                page2: `<p><span class="paragraph-num">6</span> The hat is found, a straw cartwheel corsaged with velvet roses out-of-doors has faded: it once belonged to a more fashionable relative. Together, we guide our buggy, a dilapidated baby carriage, out to the garden and into a grove of pecan trees. The buggy is mine, that is, it was bought for me when I was born. It is made of wicker, rather unraveled, and the wheels wobble like a drunkard's legs. But it is a faithful object; spring times, we take it to the woods and fill it with flowers, herbs, wild fern for our porch pots; in the summer, we pile it with picnic paraphernalia and sugar-cane fishing poles and roll it down to the edge of a creek; it has its winter uses, too: as a truck for hauling firewood from the yard to the kitchen, as a warm bed for Queenie, our tough little orange and white rat terrier who has survived distemper and two rattlesnake bites. Queenie is trotting beside it now.</p>
+                        <p><span class="paragraph-num">7</span> Three hours later we are back in the kitchen hulling a heaping buggy load of windfall pecans. Our backs hurt from gathering them: how hard they were to find (the main crop having been shaken off the trees and sold by the orchard's owners, who are not us) among the concealing leaves, the frosted, deceiving grass. Caarackle! A cheery crunch, scraps of miniature thunder sound as the shells collapse and the golden mound of sweet oily ivory meat mounts in the milk glass bowl. Queenie begs to taste, and now and again my friend sneaks her a mite, though insisting we deprive ourselves. "We mustn't, Buddy. If we start, we won't stop. And there's scarcely enough as there is. For thirty cakes." The kitchen is growing dark. Dusk turns the window into a mirror: our reflections mingle with the rising moon as we work by the fireside in the firelight. At last, when the moon is quite high, we toss the final hull into the fire and, with joined sighs, watch it catch flame. The buggy is empty, the bowl is brimful.</p>
+                        <p><span class="paragraph-num">8</span> We eat our supper (cold biscuits, bacon, blackberry jam) and discuss tomorrow.</p>`
+            },
+            question: "Which word would the narrator use to describe his cousin's behavior in paragraph 4?",
+            options: [
+                { id: "A", text: "agreeable" },
+                { id: "B", text: "erratic" },
+                { id: "C", text: "joyful" },
+                { id: "D", text: "tedious" }
+            ],
+            correct: "C",
+             explanation: "In paragraph 4, the narrator describes how his cousin turns away from the window with 'purposeful excitement' in her eyes, showing that she is clearly joyful about the arrival of fruitcake weather[cite: 776]."
+        },
+        {
+            id: 45,
+            title: "Excerpt from 'A Christmas Memory'",
+            passage: null,
+            question: "Read the sentence from the end of paragraph 7: 'The buggy is empty, the bowl is brimful.' What can readers infer from this sentence?",
+            options: [
+                { id: "A", text: "The narrator and his cousin have finished their task." },
+                { id: "B", text: "The bowl contains enough nuts to make the fruitcakes." },
+                { id: "C", text: "The bowl is too small to hold the contents of the buggy." },
+                { id: "D", text: "The narrator and his cousin are surprised by their results." }
+            ],
+            correct: "A",
+             explanation: "The buggy (where the unhulled pecans were) being empty and the bowl (where the meats were put) being full clearly indicates that the work of hulling the pecans is complete[cite: 780]."
+        },
+        {
+            id: 46,
+            title: "Excerpt from 'A Christmas Memory'",
+            passage: null,
+            question: "Why is the buggy significant to the narrator?",
+            options: [
+                { id: "A", text: "It was given to him by the other relatives in the house." },
+                { id: "B", text: "It is a reminder of the days he rode in it when he was younger." },
+                { id: "C", text: "It was an expensive model decorated with fashionable velvet roses." },
+                { id: "D", text: "It is part of the memorable errands and traditions of the different seasons." }
+            ],
+            correct: "D",
+             explanation: "The buggy is used throughout the year for various activities (hauling flowers in spring, picnic gear in summer, firewood in winter), which makes it a key part of their seasonal traditions[cite: 785]."
+        },
+        {
+            id: 47,
+            title: "Excerpt from 'A Christmas Memory'",
+            passage: null,
+            question: "Which detail in the excerpt supports the theme that memories should be cherished and kept alive?",
+            options: [
+                { id: "A", text: "The narrator and his cousin each have a rocking chair by the fire." },
+                { id: "B", text: "The narrator's cousin holds on to the name of an old friend." },
+                { id: "C", text: "The narrator's cousin is substantially older than he is." },
+                { id: "D", text: "The narrator and his cousin live in the same house." }
+            ],
+            correct: "B",
+            explanation: "The cousin calls the narrator 'Buddy' in memory of a boy who was formerly her best friend and died in the 1880s.  This reflects how she cherishes old memories[cite: 791]."
+        },
+        {
+            id: 48,
+            title: "Excerpt from 'A Christmas Memory'",
+            passage: null,
+            question: "How does the setting of the kitchen enhance the meaning of the excerpt?",
+            options: [
+                { id: "A", text: "by showing that surroundings can change, much like the seasons" },
+                { id: "B", text: "by providing continuity along the journey of seasonal memories" },
+                { id: "C", text: "by offering stability when the characters experience conflict" },
+                { id: "D", text: "by changing gradually, similar to the way the characters do" }
+            ],
+            correct: "B",
+            explanation: "The kitchen is a central place where the 'seasonal roar' of the fireplace begins and where they return to process the pecans.  It provides a consistent backdrop for these recurring seasonal traditions[cite: 797]."
+        },
+        {
+            id: 49,
+            title: "Excerpt from 'A Christmas Memory'",
+            passage: null,
+            question: "Which statement expresses a theme from the excerpt?",
+            options: [
+                { id: "A", text: "Winter is a cold and solemn time of year." },
+                { id: "B", text: "Children bring joy and laughter into a home." },
+                { id: "C", text: "Strong friendships are unaffected by age and time." },
+                { id: "D", text: "Memories of old friends bring loneliness and longing." }
+            ],
+            correct: "C",
+            explanation: "The close relationship between the seven-year-old narrator and his sixty-something cousin ('We are each other's best friend') illustrates the theme that friendship transcends age[cite: 801]."
+        },
+        {
+            id: 50,
+            title: "Excerpt from 'A Christmas Memory'",
+            passage: null,
+            question: "Which represents the correct order of events in this passage?",
+            options: [
+                { id: "A", text: "Announces weather -> Finds hat -> Queenie trots -> Removing shells" },
+                { id: "B", text: "Finds hat -> Announces weather -> Removing shells -> Queenie trots" },
+                { id: "C", text: "Removing shells -> Announces weather -> Finds hat -> Queenie trots" },
+                { id: "D", text: "Queenie trots -> Finds hat -> Announces weather -> Removing shells" }
+            ],
+            correct: "A",
+             explanation: "Correct order: 1. Announces fruitcake weather (Para 2), 2. Finds hat (Para 6), 3. Queenie trots beside buggy (Para 6), 4. Hulling pecans (Para 7)[cite: 806]."
+        },
+    ];
+
+let currentIndex = 0;
+let currentPassageData = null;
+let timerInterval = null;
+let startTime = null;
+
+const dom = {
+    appOuter: document.getElementById('app_outer'),
+    pageContainer: document.getElementById('page-container'),
+    footer: document.getElementById('footer'),
+    qNum: document.getElementById('q-num'),
+    qTotal: document.getElementById('q-total'),
+    qTxt: document.getElementById('qTxt'),
+    passageContent: document.getElementById('passage-content'),
+    optionsForm: document.getElementById('options-form'),
+    feedbackArea: document.getElementById('feedback-area'),
+    feedbackStatus: document.getElementById('feedback-status'),
+    feedbackText: document.getElementById('feedback-text'),
+    btnPrev: document.getElementById('btn-prev'),
+    btnNext: document.getElementById('btn-next'),
+    tab1: document.getElementById('tab-1'),
+    tab2: document.getElementById('tab-2'),
+    timerDisplay: document.getElementById('timer-display')
+};
+
+function loadQuestion(index) {
+    if (!quizData || quizData.length === 0) {
+        dom.qTxt.innerText = "Error: Please edit the HTML file and paste the 'quizData' array back into the script.";
+        return;
+    }
+
+    currentIndex = index;
+    const data = quizData[currentIndex];
+    dom.feedbackArea.style.display = 'none';
+    dom.qNum.innerText = currentIndex + 1;
+    dom.qTotal.innerText = quizData.length;
+    dom.qTxt.innerText = data.question;
+
+    if (data.passage) {
+        currentPassageData = data.passage;
+        switchPage(1);
+    }
+
+    dom.optionsForm.innerHTML = '';
+    data.options.forEach(opt => {
+        const row = document.createElement('div');
+        row.className = 'option-row';
+        row.onclick = () => selectOption(opt.id);
+        row.innerHTML = `<div class="q_left"><input type="radio" name="q" id="opt-${opt.id}"> ${opt.id}.</div><div class="option-text">${opt.text}</div>`;
+        dom.optionsForm.appendChild(row);
+    });
+
+    const saved = localStorage.getItem('q_' + data.id);
+    if (saved) {
+        selectOption(saved, true);
+    }
+    updateNav();
+}
+
+function startTimer() {
+    if (startTime) return; 
+    startTime = Date.now();
+    timerInterval = setInterval(() => {
+        const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+        const m = Math.floor(elapsedSeconds / 60).toString().padStart(2, '0');
+        const s = (elapsedSeconds % 60).toString().padStart(2, '0');
+        dom.timerDisplay.innerText = `Time: ${m}:${s}`;
+    }, 1000);
+}
+
+function stopTimer() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+function selectOption(id, isLoad = false) {
+    if (!isLoad) {
+        startTimer();
+    }
+
+    const data = quizData[currentIndex];
+    const radio = document.getElementById('opt-' + id);
+    if (radio) radio.checked = true;
+    
+    if (!isLoad) localStorage.setItem('q_' + data.id, id);
+    
+    dom.feedbackArea.style.display = 'block';
+    const correct = (id === data.correct);
+    dom.feedbackStatus.innerText = correct ? "Correct!" : "Incorrect";
+    dom.feedbackStatus.className = correct ? "status-correct" : "status-incorrect";
+    dom.feedbackText.innerText = data.explanation;
+}
+
+function updateNav() {
+    dom.btnPrev.classList.toggle('disabled', currentIndex === 0);
+    dom.btnNext.innerText = (currentIndex === quizData.length - 1) ? "Finish" : "Next";
+}
+
+function prevQuestion() { if (currentIndex > 0) loadQuestion(currentIndex - 1); }
+
+function nextQuestion() {
+    if (currentIndex < quizData.length - 1) {
+        loadQuestion(currentIndex + 1);
+    } else {
+        showResults();
+    }
+}
+
+function switchPage(p) {
+    dom.tab1.className = (p === 1) ? 'active' : '';
+    dom.tab2.className = (p === 2) ? 'active' : '';
+    dom.passageContent.innerHTML = (p === 1) ? currentPassageData.page1 : currentPassageData.page2;
+}
+
+function showResults() {
+    stopTimer();
+    
+    let correctCount = 0;
+    quizData.forEach(q => {
+        if (localStorage.getItem('q_' + q.id) === q.correct) correctCount++;
+    });
+
+    const percent = (correctCount / quizData.length) * 100;
+    const scaledScore = Math.round(100 + percent);
+    const isPass = scaledScore >= 145;
+
+    dom.pageContainer.style.display = 'none';
+    dom.footer.style.display = 'none'; 
+
+    const finalTime = dom.timerDisplay.innerText;
+
+    const resultsDiv = document.createElement('div');
+    resultsDiv.id = "results-page";
+    resultsDiv.innerHTML = `
+        <div class="score-report-header">Your Score Report</div>
+        <div class="score-details-text">Raw Score: ${percent.toFixed(0)}% (${correctCount}/${quizData.length})</div>
+        <div class="score-details-text" style="font-size: 14pt; color: #555;">${finalTime}</div>
+        </div>
+        <button onclick="retakeTest()" class="nav-btn" style="margin-top:40px; border: 1px solid #006daa">Retake Test</button>
+    `;
+    dom.appOuter.appendChild(resultsDiv);
+}
+
+function retakeTest() {
+    if(quizData && quizData.length > 0) {
+        quizData.forEach(q => {
+            localStorage.removeItem('q_' + q.id);
+        });
+    }
+    location.reload();
+}
+
+loadQuestion(0);
+</script>
+</body>
+</html>
